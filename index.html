@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space to Sistem Mekanikal v12</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Orbitron', monospace;
+            background: linear-gradient(180deg, #0a0a2e, #16213e, #1a1a3a);
+            color: #00ffff;
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        .game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: 
+                radial-gradient(circle at 30% 20%, rgba(64, 128, 255, 0.3) 0%, transparent 40%),
+                radial-gradient(circle at 70% 60%, rgba(255, 64, 255, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 20% 80%, rgba(64, 255, 128, 0.15) 0%, transparent 45%),
+                linear-gradient(180deg, #0a0a2e 0%, #16213e 50%, #1a1a3a 100%);
+        }
+        
+        .space-background {
+            position: absolute;
+            width: 100%;
+            height: 200%;
+            top: -100%;
+            background: 
+                radial-gradient(circle at 25% 25%, rgba(100, 150, 255, 0.4) 0%, transparent 30%),
+                radial-gradient(circle at 75% 75%, rgba(255, 100, 200, 0.3) 0%, transparent 35%),
+                radial-gradient(circle at 50% 10%, rgba(150, 255, 150, 0.2) 0%, transparent 40%);
+            animation: scrollBackground 20s linear infinite;
+        }
+        
+        @keyframes scrollBackground {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(50%); }
+        }
+        
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 200%;
+            top: -100%;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, rgba(255, 255, 255, 0.8), transparent),
+                radial-gradient(1px 1px at 40px 70px, rgba(100, 200, 255, 0.9), transparent),
+                radial-gradient(1px 1px at 90px 40px, rgba(255, 150, 255, 0.7), transparent),
+                radial-gradient(2px 2px at 130px 80px, rgba(255, 255, 255, 0.6), transparent),
+                radial-gradient(1px 1px at 160px 30px, rgba(150, 255, 200, 0.8), transparent);
+            background-repeat: repeat;
+            background-size: 200px 150px;
+            animation: scrollStars 15s linear infinite, twinkle 3s ease-in-out infinite alternate;
+        }
+        
+        @keyframes scrollStars {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(50%); }
+        }
+        
+        @keyframes twinkle {
+            0% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+        
+        .planet {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            right: -100px;
+            top: 20%;
+            background: 
+                radial-gradient(circle at 30% 30%, #4a90e2, #2c5aa0),
+                radial-gradient(circle at 70% 70%, rgba(255, 255, 255, 0.1), transparent);
+            border-radius: 50%;
+            box-shadow: 
+                inset -50px -50px 100px rgba(0, 0, 0, 0.3),
+                0 0 100px rgba(74, 144, 226, 0.4);
+            animation: rotatePlanet 60s linear infinite;
+        }
+        
+        @keyframes rotatePlanet {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .nebula {
+            position: absolute;
+            width: 300px;
+            height: 200px;
+            left: -50px;
+            top: 60%;
+            background: 
+                radial-gradient(ellipse at center, rgba(255, 100, 200, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: pulseNebula 8s ease-in-out infinite alternate;
+        }
+        
+        @keyframes pulseNebula {
+            0% { opacity: 0.3; transform: scale(1); }
+            100% { opacity: 0.6; transform: scale(1.1); }
+        }
+        
+        .menu-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+        
+        .game-title {
+            font-size: 3.5rem;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 2rem;
+            background: linear-gradient(45deg, #00ffff, #ff00ff, #ffff00, #00ff00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+        
+        .version-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 255, 255, 0.1);
+            border: 2px solid #00ffff;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #00ffff;
+            backdrop-filter: blur(10px);
+        }
+        
+        @keyframes titleGlow {
+            0% { filter: drop-shadow(0 0 10px rgba(0, 255, 255, 0.5)); }
+            100% { filter: drop-shadow(0 0 20px rgba(255, 0, 255, 0.8)); }
+        }
+        
+        .difficulty-buttons {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .difficulty-btn {
+            padding: 1.2rem 2.5rem;
+            font-family: 'Orbitron', monospace;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border: 3px solid;
+            background: rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: all 0.4s ease;
+            text-transform: uppercase;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .difficulty-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .difficulty-btn:hover::before {
+            left: 100%;
+        }
+        
+        .easy-btn {
+            color: #00ff88;
+            border-color: #00ff88;
+        }
+        
+        .easy-btn:hover {
+            background: rgba(0, 255, 136, 0.2);
+            box-shadow: 0 0 30px #00ff88;
+            transform: translateY(-3px);
+        }
+        
+        .medium-btn {
+            color: #ffaa00;
+            border-color: #ffaa00;
+        }
+        
+        .medium-btn:hover {
+            background: rgba(255, 170, 0, 0.2);
+            box-shadow: 0 0 30px #ffaa00;
+            transform: translateY(-3px);
+        }
+        
+        .hard-btn {
+            color: #ff4444;
+            border-color: #ff4444;
+        }
+        
+        .hard-btn:hover {
+            background: rgba(255, 68, 68, 0.2);
+            box-shadow: 0 0 30px #ff4444;
+            transform: translateY(-3px);
+        }
+        
+        .game-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: transparent;
+        }
+        
+        .hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 50;
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 1rem;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+        }
+        
+        .score {
+            color: #00ffff;
+            margin-bottom: 8px;
+        }
+        
+        .health {
+            color: #ff4444;
+            margin-bottom: 8px;
+        }
+        
+        .level {
+            color: #ffaa00;
+            margin-bottom: 8px;
+        }
+        
+        .combo {
+            color: #ff00ff;
+            margin-bottom: 8px;
+        }
+        
+        .player-info {
+            color: #00ff88;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.3);
+            padding-bottom: 8px;
+        }
+        
+        .power-ups {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 50;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 1rem;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            font-size: 1.1rem;
+        }
+        
+        .power-up-item {
+            margin-bottom: 8px;
+            color: #ffff00;
+        }
+        
+        .level-instructions {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            z-index: 50;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 0.8rem 1.2rem;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            font-size: 0.9rem;
+            color: #00ffff;
+            max-width: 350px;
+            line-height: 1.3;
+            animation: instructionFade 8s ease-in-out;
+        }
+        
+        @keyframes instructionFade {
+            0% { opacity: 0; transform: translateY(20px); }
+            10% { opacity: 1; transform: translateY(0); }
+            90% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-20px); }
+        }
+        
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 3rem;
+            border: 3px solid #ff4444;
+            border-radius: 15px;
+            display: none;
+            backdrop-filter: blur(10px);
+        }
+        
+        .restart-btn {
+            padding: 1.2rem 2.5rem;
+            font-family: 'Orbitron', monospace;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border: 3px solid #00ffff;
+            background: rgba(0, 255, 255, 0.1);
+            color: #00ffff;
+            cursor: pointer;
+            margin-top: 1.5rem;
+            transition: all 0.4s ease;
+            border-radius: 10px;
+        }
+        
+        .restart-btn:hover {
+            background: rgba(0, 255, 255, 0.3);
+            box-shadow: 0 0 30px #00ffff;
+            transform: translateY(-3px);
+        }
+        
+        .instructions {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            font-size: 1rem;
+            color: #aaa;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .student-form {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        
+        .form-group label {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #00ffff;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+        
+        .form-group input {
+            padding: 1rem 1.5rem;
+            font-family: 'Orbitron', monospace;
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid #00ffff;
+            border-radius: 10px;
+            color: #00ffff;
+            text-align: center;
+            width: 300px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #ff00ff;
+            box-shadow: 0 0 20px rgba(255, 0, 255, 0.5);
+            background: rgba(255, 0, 255, 0.1);
+        }
+        
+        .form-group input::placeholder {
+            color: #666;
+            font-style: italic;
+        }
+        
+        .start-btn {
+            padding: 1.5rem 3rem;
+            font-family: 'Orbitron', monospace;
+            font-size: 1.4rem;
+            font-weight: 700;
+            border: 3px solid #00ff88;
+            background: rgba(0, 255, 136, 0.1);
+            color: #00ff88;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            text-transform: uppercase;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .start-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .start-btn:hover::before {
+            left: 100%;
+        }
+        
+        .start-btn:hover {
+            background: rgba(0, 255, 136, 0.3);
+            box-shadow: 0 0 30px #00ff88;
+            transform: translateY(-3px);
+        }
+        
+        .back-btn {
+            padding: 1rem 2rem;
+            font-family: 'Orbitron', monospace;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: 2px solid #666;
+            background: rgba(0, 0, 0, 0.3);
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+            margin-top: 1rem;
+        }
+        
+        .back-btn:hover {
+            border-color: #00ffff;
+            color: #00ffff;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+        }
+        
+        .difficulty-selection {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .question-modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            backdrop-filter: blur(10px);
+        }
+        
+        .question-content {
+            background: linear-gradient(135deg, rgba(26, 26, 58, 0.9), rgba(42, 42, 90, 0.9));
+            border: 3px solid #00ffff;
+            border-radius: 20px;
+            padding: 2.5rem;
+            max-width: 700px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.3);
+            backdrop-filter: blur(15px);
+        }
+        
+        .question-content h3 {
+            color: #00ffff;
+            font-size: 1.6rem;
+            margin-bottom: 2.5rem;
+            line-height: 1.5;
+        }
+        
+        .question-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .option-btn {
+            padding: 1.2rem;
+            font-family: 'Orbitron', monospace;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: 2px solid #00ffff;
+            background: rgba(0, 0, 0, 0.3);
+            color: #00ffff;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .option-btn:hover {
+            background: rgba(0, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .option-btn.correct {
+            background: rgba(0, 255, 0, 0.3);
+            color: #00ff00;
+            border-color: #00ff00;
+            box-shadow: 0 0 20px #00ff00;
+        }
+        
+        .option-btn.incorrect {
+            background: rgba(255, 0, 0, 0.3);
+            color: #ff4444;
+            border-color: #ff4444;
+            box-shadow: 0 0 20px #ff4444;
+        }
+        
+        .question-timer {
+            width: 100%;
+            height: 10px;
+            background: rgba(51, 51, 51, 0.5);
+            border-radius: 5px;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+        }
+        
+        .timer-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff00, #ffff00, #ff4444);
+            width: 100%;
+            transition: width 0.1s linear;
+            border-radius: 5px;
+        }
+        
+        .feedback-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 300;
+            font-family: 'Orbitron', monospace;
+            font-size: 3rem;
+            font-weight: 900;
+            text-align: center;
+            padding: 2rem 3rem;
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            animation: feedbackPulse 2s ease-in-out;
+            pointer-events: none;
+        }
+        
+        .feedback-correct {
+            color: #00ff00;
+            background: rgba(0, 255, 0, 0.1);
+            border: 3px solid #00ff00;
+            box-shadow: 0 0 50px rgba(0, 255, 0, 0.5);
+            text-shadow: 0 0 20px #00ff00;
+        }
+        
+        .feedback-incorrect {
+            color: #ff4444;
+            background: rgba(255, 68, 68, 0.1);
+            border: 3px solid #ff4444;
+            box-shadow: 0 0 50px rgba(255, 68, 68, 0.5);
+            text-shadow: 0 0 20px #ff4444;
+        }
+        
+        @keyframes feedbackPulse {
+            0% { 
+                opacity: 0; 
+                transform: translate(-50%, -50%) scale(0.5); 
+            }
+            20% { 
+                opacity: 1; 
+                transform: translate(-50%, -50%) scale(1.1); 
+            }
+            80% { 
+                opacity: 1; 
+                transform: translate(-50%, -50%) scale(1); 
+            }
+            100% { 
+                opacity: 0; 
+                transform: translate(-50%, -50%) scale(0.9); 
+            }
+        }
+        
+        .combo-display {
+            position: absolute;
+            top: 30%;
+            right: 50px;
+            z-index: 60;
+            font-size: 2rem;
+            font-weight: 900;
+            color: #ff00ff;
+            text-shadow: 0 0 20px #ff00ff;
+            animation: comboGlow 1s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+        
+        @keyframes comboGlow {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+        
+        .boss-warning {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 0, 0, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 150;
+            font-size: 4rem;
+            font-weight: 900;
+            color: #ff0000;
+            text-shadow: 0 0 30px #ff0000;
+            animation: bossWarning 3s ease-in-out;
+            pointer-events: none;
+        }
+        
+        @keyframes bossWarning {
+            0% { opacity: 0; }
+            50% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="version-badge">VERSION 12</div>
+        <div class="space-background"></div>
+        <div class="stars"></div>
+        <div class="planet"></div>
+        <div class="nebula"></div>
+        
+        <div class="menu-screen" id="menuScreen">
+            <h1 class="game-title">SPACE TO<br>SISTEM<br>MEKANIKAL</h1>
+            
+            <div class="student-form" id="studentForm">
+                <div class="form-group">
+                    <label for="studentName">👤 NAMA PELAJAR:</label>
+                    <input type="text" id="studentName" placeholder="Masukkan nama anda..." maxlength="30">
+                </div>
+                <div class="form-group">
+                    <label for="studentClass">🏫 KELAS:</label>
+                    <input type="text" id="studentClass" placeholder="Contoh: 2 Cyber" maxlength="20">
+                </div>
+                <button class="start-btn" onclick="validateAndShowDifficulty()">🚀 MULA PERMAINAN</button>
+            </div>
+            
+            <div class="difficulty-selection" id="difficultySelection" style="display: none;">
+                <h2 style="color: #00ffff; margin-bottom: 2rem; font-size: 1.8rem;">Pilih Tahap Kesukaran:</h2>
+                <div id="incompleteMessage" style="display: none; color: #ff4444; font-size: 1.2rem; margin-bottom: 1.5rem; text-align: center; background: rgba(255, 68, 68, 0.1); padding: 1rem; border-radius: 10px; border: 1px solid #ff4444;">
+                    ⚠️ Anda perlu menyelesaikan tahap MUDAH terlebih dahulu!
+                </div>
+                <div class="difficulty-buttons">
+                    <button class="difficulty-btn easy-btn" onclick="startGame('easy')">MUDAH</button>
+                    <button class="difficulty-btn medium-btn" onclick="startGame('medium')">SEDERHANA</button>
+                    <button class="difficulty-btn hard-btn" onclick="startGame('hard')">SUKAR</button>
+                </div>
+                <button class="back-btn" onclick="showStudentForm()">⬅️ KEMBALI</button>
+            </div>
+            
+
+        </div>
+        
+        <canvas class="game-canvas" id="gameCanvas"></canvas>
+        
+        <div class="hud" id="hud" style="display: none;">
+            <div class="player-info">👤 <span id="playerName">Pelajar</span> | 🏫 <span id="playerClass">Kelas</span></div>
+            <div class="score">⭐ Skor: <span id="score">0</span></div>
+            <div class="health">❤️ Kesihatan: <span id="health">100</span></div>
+            <div class="level">🎯 Tahap: <span id="level">1</span></div>
+            <div class="combo">🔥 Combo: <span id="combo">0</span></div>
+        </div>
+        
+        <div class="power-ups" id="powerUps" style="display: none;">
+            <div class="power-up-item">⚡ Rapid Fire: <span id="rapidFire">0</span>s</div>
+            <div class="power-up-item">🛡️ Shield: <span id="shield">0</span>s</div>
+            <div class="power-up-item">💥 Multi Shot: <span id="multiShot">0</span>s</div>
+        </div>
+        
+        <div class="level-instructions" id="levelInstructions" style="display: none;">
+            <div id="instructionText"></div>
+        </div>
+        
+        <div class="game-over" id="gameOver">
+            <h2 style="color: #ff4444; margin-bottom: 1rem; font-size: 2.5rem;">🚫 PERMAINAN TAMAT</h2>
+            <p style="font-size: 1.5rem; margin-bottom: 1rem;">Skor Akhir: <span id="finalScore" style="color: #00ffff;">0</span></p>
+            <p style="font-size: 1.2rem; margin-bottom: 1rem;">Combo Tertinggi: <span id="finalCombo" style="color: #ff00ff;">0</span></p>
+            <button class="restart-btn" onclick="showMenu()">🔄 MAIN SEMULA</button>
+        </div>
+        
+        <div class="question-modal" id="questionModal" style="display: none;">
+            <div class="question-content">
+                <h3 id="questionText"></h3>
+                <div class="question-options" id="questionOptions"></div>
+                <div class="question-timer">
+                    <div class="timer-bar" id="timerBar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const menuScreen = document.getElementById('menuScreen');
+        const hud = document.getElementById('hud');
+        const powerUpsHud = document.getElementById('powerUps');
+        const gameOver = document.getElementById('gameOver');
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        let gameState = {
+            isPlaying: false,
+            difficulty: 'easy',
+            score: 0,
+            health: 100,
+            level: 1,
+            player: null,
+            bullets: [],
+            enemies: [],
+            particles: [],
+            powerUps: [],
+            keys: {},
+            lastEnemySpawn: 0,
+            enemySpawnRate: 2000,
+            currentQuestion: 0,
+            questions: [],
+            showingQuestion: false,
+            questionStartTime: 0,
+            scrollOffset: 0,
+            playerName: '',
+            playerClass: '',
+            canShootQuestionEnemies: true,
+            timeBonus: 0,
+            currentQuestionEnemy: null,
+            completedEasyLevel: false,
+            combo: 0,
+            maxCombo: 0,
+            lastKillTime: 0,
+            comboTimeout: 3000,
+            powerUpStates: {
+                rapidFire: 0,
+                shield: 0,
+                multiShot: 0
+            },
+            bossSpawned: false,
+            lastPowerUpSpawn: 0,
+            powerUpSpawnRate: 15000
+        };
+        
+        const difficulties = {
+            easy: { enemySpeed: 2, enemySpawnRate: 3000, enemyHealth: 1 },
+            medium: { enemySpeed: 3, enemySpawnRate: 2000, enemyHealth: 2 },
+            hard: { enemySpeed: 4, enemySpawnRate: 1500, enemyHealth: 3 }
+        };
+        
+        const questions = {
+            easy: [
+                {
+                    question: "Apakah fungsi utama gear dalam sistem mekanikal?",
+                    options: ["Mengubah kelajuan", "Mengubah warna", "Mengubah suhu", "Mengubah bunyi"],
+                    correct: 0
+                },
+                {
+                    question: "Sistem mekanikal yang manakah digunakan untuk mengangkat beban berat?",
+                    options: ["Gear", "Pulley", "Lever", "Wheel"],
+                    correct: 1
+                },
+                {
+                    question: "Apakah kegunaan lever dalam kehidupan seharian?",
+                    options: ["Memasak", "Mengangkat objek", "Menyanyi", "Melukis"],
+                    correct: 1
+                },
+                {
+                    question: "Sistem mekanikal yang manakah dapat mengurangkan daya yang diperlukan?",
+                    options: ["Pulley", "Cermin", "Lampu", "Radio"],
+                    correct: 0
+                },
+                {
+                    question: "Apakah contoh sistem mekanikal yang mudah ditemui di rumah?",
+                    options: ["Televisyen", "Gunting", "Telefon", "Komputer"],
+                    correct: 1
+                }
+            ],
+            medium: [
+                {
+                    question: "Apakah kelebihan utama menggunakan sistem pulley majmuk?",
+                    options: ["Mengurangkan daya", "Menambah berat", "Mengurangkan masa", "Menambah bunyi"],
+                    correct: 0
+                },
+                {
+                    question: "Dalam sistem gear, apakah yang berlaku apabila gear kecil memandu gear besar?",
+                    options: ["Kelajuan bertambah", "Kelajuan berkurang", "Tiada perubahan", "Gear rosak"],
+                    correct: 1
+                },
+                {
+                    question: "Apakah jenis lever yang diwakili oleh gunting?",
+                    options: ["Lever kelas pertama", "Lever kelas kedua", "Lever kelas ketiga", "Bukan lever"],
+                    correct: 0
+                },
+                {
+                    question: "Sistem mekanikal yang manakah menggunakan prinsip momen?",
+                    options: ["Gear sahaja", "Pulley sahaja", "Lever sahaja", "Semua di atas"],
+                    correct: 2
+                },
+                {
+                    question: "Apakah yang dimaksudkan dengan keuntungan mekanikal?",
+                    options: ["Nisbah beban kepada daya", "Nisbah masa kepada jarak", "Nisbah kelajuan kepada masa", "Nisbah suhu kepada tekanan"],
+                    correct: 0
+                },
+                {
+                    question: "Dalam sistem wheel and axle, bahagian manakah yang biasanya lebih besar?",
+                    options: ["Axle", "Wheel", "Sama saiz", "Bergantung kepada kegunaan"],
+                    correct: 1
+                },
+                {
+                    question: "Apakah fungsi utama bearing dalam sistem mekanikal?",
+                    options: ["Menambah geseran", "Mengurangkan geseran", "Menambah berat", "Mengurangkan kelajuan"],
+                    correct: 1
+                },
+                {
+                    question: "Sistem mekanikal yang manakah paling sesuai untuk mengubah arah daya?",
+                    options: ["Fixed pulley", "Movable pulley", "Gear train", "Lever"],
+                    correct: 0
+                },
+                {
+                    question: "Apakah yang berlaku kepada jarak apabila daya dikurangkan dalam sistem mekanikal?",
+                    options: ["Jarak berkurang", "Jarak bertambah", "Jarak tidak berubah", "Jarak menjadi sifar"],
+                    correct: 1
+                },
+                {
+                    question: "Dalam sistem gear, apakah yang menentukan nisbah kelajuan?",
+                    options: ["Bilangan gigi", "Warna gear", "Bahan gear", "Bentuk gear"],
+                    correct: 0
+                }
+            ],
+            hard: [
+                {
+                    question: "Dalam sistem pulley majmuk dengan 4 tali sokongan, berapakah keuntungan mekanikal teorinya?",
+                    options: ["2", "4", "6", "8"],
+                    correct: 1
+                },
+                {
+                    question: "Apakah formula untuk mengira keuntungan mekanikal dalam lever?",
+                    options: ["Beban/Daya", "Lengan daya/Lengan beban", "Jarak/Masa", "Kelajuan/Pecutan"],
+                    correct: 1
+                },
+                {
+                    question: "Dalam sistem gear majmuk, jika gear input mempunyai 20 gigi dan gear output mempunyai 60 gigi, apakah nisbah gear?",
+                    options: ["1:3", "3:1", "1:2", "2:1"],
+                    correct: 0
+                },
+                {
+                    question: "Apakah perbezaan utama antara keuntungan mekanikal teori dan keuntungan mekanikal sebenar?",
+                    options: ["Geseran", "Graviti", "Suhu", "Tekanan"],
+                    correct: 0
+                },
+                {
+                    question: "Dalam sistem wheel and axle, jika radius wheel ialah 30cm dan radius axle ialah 5cm, berapakah keuntungan mekanikal?",
+                    options: ["5", "6", "25", "35"],
+                    correct: 1
+                },
+                {
+                    question: "Apakah jenis sistem mekanikal yang digunakan dalam sistem stereng kereta?",
+                    options: ["Lever", "Gear dan pinion", "Pulley", "Wheel and axle"],
+                    correct: 1
+                },
+                {
+                    question: "Dalam analisis momen, apakah syarat untuk sistem berada dalam keseimbangan?",
+                    options: ["Jumlah daya = 0", "Jumlah momen = 0", "Kedua-duanya", "Tiada syarat"],
+                    correct: 2
+                },
+                {
+                    question: "Apakah kesan penggunaan lubricant dalam sistem mekanikal bergerak?",
+                    options: ["Menambah geseran", "Mengurangkan kecekapan", "Meningkatkan kecekapan", "Tiada kesan"],
+                    correct: 2
+                },
+                {
+                    question: "Dalam sistem cam dan follower, apakah fungsi utama cam?",
+                    options: ["Mengubah gerakan linear kepada putaran", "Mengubah gerakan putaran kepada linear", "Menambah kelajuan", "Mengurangkan daya"],
+                    correct: 1
+                },
+                {
+                    question: "Apakah prinsip Pascal yang berkaitan dengan sistem hidraulik?",
+                    options: ["Tekanan dalam cecair", "Daya dalam pepejal", "Kelajuan dalam gas", "Suhu dalam logam"],
+                    correct: 0
+                },
+                {
+                    question: "Dalam sistem belt dan pulley, apakah yang berlaku jika belt terlalu longgar?",
+                    options: ["Slip berlaku", "Kelajuan bertambah", "Daya bertambah", "Tiada masalah"],
+                    correct: 0
+                },
+                {
+                    question: "Apakah perbezaan antara sistem gear spur dan gear helical?",
+                    options: ["Arah gigi", "Saiz gear", "Bahan gear", "Warna gear"],
+                    correct: 0
+                },
+                {
+                    question: "Dalam sistem mekanikal, apakah yang dimaksudkan dengan 'backlash'?",
+                    options: ["Kelonggaran antara gigi gear", "Kelajuan maksimum", "Daya minimum", "Suhu operasi"],
+                    correct: 0
+                },
+                {
+                    question: "Apakah kegunaan flywheel dalam sistem mekanikal?",
+                    options: ["Menyimpan tenaga kinetik", "Mengurangkan berat", "Menambah geseran", "Mengubah warna"],
+                    correct: 0
+                },
+                {
+                    question: "Dalam sistem linkage, apakah fungsi utama connecting rod?",
+                    options: ["Memindahkan gerakan", "Menyimpan tenaga", "Mengubah suhu", "Mengurangkan bunyi"],
+                    correct: 0
+                }
+            ]
+        };
+        
+        class Player {
+            constructor() {
+                this.x = canvas.width / 2;
+                this.y = canvas.height - 120;
+                this.width = 50;
+                this.height = 50;
+                this.speed = 6;
+                this.lastShot = 0;
+                this.shootCooldown = 150;
+                this.shieldActive = false;
+            }
+            
+            update() {
+                if (gameState.keys['ArrowLeft'] || gameState.keys['a'] || gameState.keys['A']) {
+                    this.x = Math.max(0, this.x - this.speed);
+                }
+                if (gameState.keys['ArrowRight'] || gameState.keys['d'] || gameState.keys['D']) {
+                    this.x = Math.min(canvas.width - this.width, this.x + this.speed);
+                }
+                if (gameState.keys['ArrowUp'] || gameState.keys['w'] || gameState.keys['W']) {
+                    this.y = Math.max(0, this.y - this.speed);
+                }
+                if (gameState.keys['ArrowDown'] || gameState.keys['s'] || gameState.keys['S']) {
+                    this.y = Math.min(canvas.height - this.height, this.y + this.speed);
+                }
+                
+                const currentCooldown = gameState.powerUpStates.rapidFire > 0 ? 75 : this.shootCooldown;
+                
+                if (gameState.keys[' '] && Date.now() - this.lastShot > currentCooldown) {
+                    this.shoot();
+                    this.lastShot = Date.now();
+                }
+                
+                // Update shield status
+                this.shieldActive = gameState.powerUpStates.shield > 0;
+            }
+            
+            shoot() {
+                if (gameState.powerUpStates.multiShot > 0) {
+                    // Multi-shot
+                    gameState.bullets.push(new Bullet(this.x + this.width/2 - 10, this.y, -10, '#00ffff', true));
+                    gameState.bullets.push(new Bullet(this.x + this.width/2, this.y, -10, '#00ffff', true));
+                    gameState.bullets.push(new Bullet(this.x + this.width/2 + 10, this.y, -10, '#00ffff', true));
+                } else {
+                    gameState.bullets.push(new Bullet(this.x + this.width/2, this.y, -10, '#00ffff', true));
+                }
+            }
+            
+            draw() {
+                ctx.save();
+                ctx.translate(this.x + this.width/2, this.y + this.height/2);
+                
+                // Shield effect
+                if (this.shieldActive) {
+                    ctx.strokeStyle = '#00ff00';
+                    ctx.lineWidth = 3;
+                    ctx.shadowColor = '#00ff00';
+                    ctx.shadowBlur = 20;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 35 + Math.sin(Date.now() * 0.01) * 5, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                
+                // Main ship body - sleek design
+                ctx.fillStyle = '#00ffff';
+                ctx.shadowColor = '#00ffff';
+                ctx.shadowBlur = 15;
+                ctx.beginPath();
+                ctx.moveTo(0, -25);
+                ctx.lineTo(-12, 10);
+                ctx.lineTo(-8, 15);
+                ctx.lineTo(-3, 12);
+                ctx.lineTo(0, 20);
+                ctx.lineTo(3, 12);
+                ctx.lineTo(8, 15);
+                ctx.lineTo(12, 10);
+                ctx.closePath();
+                ctx.fill();
+                
+                // Wing details
+                ctx.fillStyle = '#0088ff';
+                ctx.beginPath();
+                ctx.moveTo(-12, 10);
+                ctx.lineTo(-18, 5);
+                ctx.lineTo(-15, 15);
+                ctx.closePath();
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.moveTo(12, 10);
+                ctx.lineTo(18, 5);
+                ctx.lineTo(15, 15);
+                ctx.closePath();
+                ctx.fill();
+                
+                // Engine glow
+                ctx.fillStyle = '#ff00ff';
+                ctx.shadowColor = '#ff00ff';
+                ctx.shadowBlur = 20;
+                ctx.beginPath();
+                ctx.moveTo(-3, 12);
+                ctx.lineTo(0, 25);
+                ctx.lineTo(3, 12);
+                ctx.closePath();
+                ctx.fill();
+                
+                ctx.restore();
+            }
+        }
+        
+        class Enemy {
+            constructor(isQuestionEnemy = false, isBoss = false) {
+                this.x = Math.random() * (canvas.width - 80);
+                this.y = -80;
+                this.width = isQuestionEnemy ? 100 : (isBoss ? 150 : 60);
+                this.height = isQuestionEnemy ? 100 : (isBoss ? 150 : 60);
+                this.speed = isBoss ? 1 : (difficulties[gameState.difficulty].enemySpeed * 0.8);
+                this.health = isBoss ? 10 : (difficulties[gameState.difficulty].enemyHealth);
+                this.maxHealth = this.health;
+                this.lastShot = Date.now() + Math.random() * 3000;
+                this.shootCooldown = isBoss ? 1000 : 2500;
+                this.type = isQuestionEnemy ? 'question' : (isBoss ? 'boss' : (Math.random() > 0.7 ? 'advanced' : 'basic'));
+                this.isQuestionEnemy = isQuestionEnemy;
+                this.isBoss = isBoss;
+                this.pulseTime = Date.now();
+                
+                if (isQuestionEnemy) {
+                    const baseMarks = {
+                        'easy': 50,
+                        'medium': 100,
+                        'hard': 150
+                    };
+                    this.marks = baseMarks[gameState.difficulty] + (gameState.currentQuestion * 50);
+                }
+            }
+            
+            update() {
+                this.y += this.speed;
+                
+                if (Date.now() - this.lastShot > this.shootCooldown && this.y > 50) {
+                    this.shoot();
+                    this.lastShot = Date.now();
+                }
+                
+                return this.y < canvas.height + 50;
+            }
+            
+            shoot() {
+                if (this.y > 0 && this.y < canvas.height - 150) {
+                    if (this.isBoss) {
+                        // Boss shoots multiple bullets
+                        gameState.bullets.push(new Bullet(this.x + this.width/2 - 20, this.y + this.height, 6, '#ff4444', false));
+                        gameState.bullets.push(new Bullet(this.x + this.width/2, this.y + this.height, 6, '#ff4444', false));
+                        gameState.bullets.push(new Bullet(this.x + this.width/2 + 20, this.y + this.height, 6, '#ff4444', false));
+                    } else {
+                        gameState.bullets.push(new Bullet(this.x + this.width/2, this.y + this.height, 6, '#ff4444', false));
+                    }
+                }
+            }
+            
+            takeDamage() {
+                this.health--;
+                if (this.health <= 0) {
+                    if (this.isQuestionEnemy && gameState.canShootQuestionEnemies) {
+                        gameState.currentQuestionEnemy = this;
+                        gameState.canShootQuestionEnemies = false;
+                        showQuestion();
+                    } else if (!this.isQuestionEnemy) {
+                        let points = this.type === 'advanced' ? 25 : (this.type === 'boss' ? 200 : 15);
+                        gameState.score += points * (gameState.combo + 1);
+                        updateCombo();
+                    }
+                    this.createExplosion();
+                    return true;
+                }
+                return false;
+            }
+            
+            createExplosion() {
+                const particleCount = this.isBoss ? 20 : 12;
+                for (let i = 0; i < particleCount; i++) {
+                    gameState.particles.push(new Particle(
+                        this.x + this.width/2,
+                        this.y + this.height/2,
+                        (Math.random() - 0.5) * 10,
+                        (Math.random() - 0.5) * 10,
+                        ['#ff6600', '#ff0000', '#ffaa00'][Math.floor(Math.random() * 3)]
+                    ));
+                }
+            }
+            
+            draw() {
+                ctx.save();
+                ctx.translate(this.x + this.width/2, this.y + this.height/2);
+                
+                const pulse = Math.sin(Date.now() * 0.005) * 0.1 + 1;
+                
+                if (this.type === 'boss') {
+                    // Boss enemy - Massive Red Destroyer
+                    ctx.fillStyle = '#ff0000';
+                    ctx.shadowColor = '#ff0000';
+                    ctx.shadowBlur = 30;
+                    
+                    // Main body
+                    ctx.beginPath();
+                    ctx.moveTo(0, -60);
+                    ctx.lineTo(-40, -30);
+                    ctx.lineTo(-50, 0);
+                    ctx.lineTo(-40, 30);
+                    ctx.lineTo(0, 60);
+                    ctx.lineTo(40, 30);
+                    ctx.lineTo(50, 0);
+                    ctx.lineTo(40, -30);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    // Wings
+                    ctx.fillStyle = '#aa0000';
+                    ctx.beginPath();
+                    ctx.moveTo(-40, -30);
+                    ctx.lineTo(-70, -20);
+                    ctx.lineTo(-60, 10);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(40, -30);
+                    ctx.lineTo(70, -20);
+                    ctx.lineTo(60, 10);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    // Core
+                    ctx.fillStyle = '#ffff00';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 20, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                } else if (this.type === 'question') {
+                    // Question enemy - Large Golden Crystal
+                    ctx.fillStyle = '#ffaa00';
+                    ctx.shadowColor = '#ffaa00';
+                    ctx.shadowBlur = 20;
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(0, -40 * pulse);
+                    ctx.lineTo(-30 * pulse, -15);
+                    ctx.lineTo(-35 * pulse, 0);
+                    ctx.lineTo(-30 * pulse, 15);
+                    ctx.lineTo(0, 40 * pulse);
+                    ctx.lineTo(30 * pulse, 15);
+                    ctx.lineTo(35 * pulse, 0);
+                    ctx.lineTo(30 * pulse, -15);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    ctx.fillStyle = '#ffff00';
+                    ctx.beginPath();
+                    ctx.moveTo(0, -25);
+                    ctx.lineTo(-18, -8);
+                    ctx.lineTo(-20, 0);
+                    ctx.lineTo(-18, 8);
+                    ctx.lineTo(0, 25);
+                    ctx.lineTo(18, 8);
+                    ctx.lineTo(20, 0);
+                    ctx.lineTo(18, -8);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 28px Orbitron';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('?', 0, 10);
+                    
+                    ctx.fillStyle = '#ffff00';
+                    ctx.font = 'bold 16px Orbitron';
+                    ctx.fillText(this.marks + ' pts', 0, -55);
+                    
+                } else if (this.type === 'advanced') {
+                    // Advanced enemy
+                    ctx.fillStyle = '#ff4444';
+                    ctx.shadowColor = '#ff4444';
+                    ctx.shadowBlur = 15;
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(0, -25);
+                    ctx.lineTo(-18, -18);
+                    ctx.lineTo(-28, -5);
+                    ctx.lineTo(-22, 8);
+                    ctx.lineTo(-12, 22);
+                    ctx.lineTo(0, 28);
+                    ctx.lineTo(15, 20);
+                    ctx.lineTo(25, 5);
+                    ctx.lineTo(20, -12);
+                    ctx.lineTo(12, -22);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                } else {
+                    // Basic enemy
+                    ctx.fillStyle = '#4488ff';
+                    ctx.shadowColor = '#4488ff';
+                    ctx.shadowBlur = 12;
+                    
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 20, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.fillStyle = '#6699ff';
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(-15, -25);
+                    ctx.lineTo(-5, -30);
+                    ctx.lineTo(5, -30);
+                    ctx.lineTo(15, -25);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                
+                // Health bar for damaged enemies
+                if (this.health < this.maxHealth) {
+                    const barWidth = this.isBoss ? 80 : 50;
+                    const barY = this.isBoss ? -80 : -35;
+                    
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                    ctx.fillRect(-barWidth/2, barY, barWidth, 8);
+                    ctx.fillStyle = this.type === 'question' ? '#ffaa00' : (this.type === 'boss' ? '#ff0000' : (this.type === 'advanced' ? '#ff4444' : '#4488ff'));
+                    ctx.fillRect(-barWidth/2, barY, (this.health / this.maxHealth) * barWidth, 8);
+                    
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(-barWidth/2, barY, barWidth, 8);
+                }
+                
+                ctx.restore();
+            }
+        }
+        
+        class PowerUp {
+            constructor() {
+                this.x = Math.random() * (canvas.width - 40);
+                this.y = -40;
+                this.width = 40;
+                this.height = 40;
+                this.speed = 3;
+                this.type = ['rapidFire', 'shield', 'multiShot'][Math.floor(Math.random() * 3)];
+                this.pulseTime = Date.now();
+            }
+            
+            update() {
+                this.y += this.speed;
+                return this.y < canvas.height + 50;
+            }
+            
+            draw() {
+                ctx.save();
+                ctx.translate(this.x + this.width/2, this.y + this.height/2);
+                
+                const pulse = Math.sin(Date.now() * 0.008) * 0.2 + 1;
+                ctx.scale(pulse, pulse);
+                
+                if (this.type === 'rapidFire') {
+                    ctx.fillStyle = '#ffff00';
+                    ctx.shadowColor = '#ffff00';
+                    ctx.shadowBlur = 15;
+                    ctx.font = 'bold 20px Orbitron';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('⚡', 0, 8);
+                } else if (this.type === 'shield') {
+                    ctx.fillStyle = '#00ff00';
+                    ctx.shadowColor = '#00ff00';
+                    ctx.shadowBlur = 15;
+                    ctx.font = 'bold 20px Orbitron';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('🛡️', 0, 8);
+                } else if (this.type === 'multiShot') {
+                    ctx.fillStyle = '#ff00ff';
+                    ctx.shadowColor = '#ff00ff';
+                    ctx.shadowBlur = 15;
+                    ctx.font = 'bold 20px Orbitron';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('💥', 0, 8);
+                }
+                
+                ctx.restore();
+            }
+        }
+        
+        class Bullet {
+            constructor(x, y, speedY, color, isPlayer) {
+                this.x = x;
+                this.y = y;
+                this.speedY = speedY;
+                this.color = color;
+                this.width = isPlayer ? 6 : 4;
+                this.height = isPlayer ? 15 : 12;
+                this.isPlayer = isPlayer;
+            }
+            
+            update() {
+                this.y += this.speedY;
+                return this.y > -30 && this.y < canvas.height + 30;
+            }
+            
+            draw() {
+                ctx.save();
+                ctx.fillStyle = this.color;
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = this.isPlayer ? 15 : 10;
+                
+                if (this.isPlayer) {
+                    ctx.fillRect(this.x - this.width/2, this.y - this.height/2, this.width, this.height);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(this.x - 2, this.y - this.height/2, 4, this.height);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.width, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                ctx.restore();
+            }
+        }
+        
+        class Particle {
+            constructor(x, y, speedX, speedY, color) {
+                this.x = x;
+                this.y = y;
+                this.speedX = speedX;
+                this.speedY = speedY;
+                this.color = color;
+                this.life = 1;
+                this.decay = 0.015;
+                this.size = Math.random() * 4 + 2;
+            }
+            
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.life -= this.decay;
+                this.speedX *= 0.98;
+                this.speedY *= 0.98;
+                return this.life > 0;
+            }
+            
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.life;
+                ctx.fillStyle = this.color;
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size * this.life, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+        
+        function updateCombo() {
+            gameState.combo++;
+            gameState.maxCombo = Math.max(gameState.maxCombo, gameState.combo);
+            gameState.lastKillTime = Date.now();
+            
+            // Show combo display
+            if (gameState.combo > 1) {
+                showComboDisplay();
+            }
+        }
+        
+        function showComboDisplay() {
+            const existingCombo = document.querySelector('.combo-display');
+            if (existingCombo) {
+                existingCombo.remove();
+            }
+            
+            const comboDiv = document.createElement('div');
+            comboDiv.className = 'combo-display';
+            comboDiv.textContent = `COMBO x${gameState.combo}!`;
+            document.body.appendChild(comboDiv);
+            
+            setTimeout(() => {
+                if (comboDiv.parentNode) {
+                    comboDiv.parentNode.removeChild(comboDiv);
+                }
+            }, 2000);
+        }
+        
+        function updatePowerUps() {
+            const currentTime = Date.now();
+            
+            // Update power-up timers
+            Object.keys(gameState.powerUpStates).forEach(powerUp => {
+                if (gameState.powerUpStates[powerUp] > 0) {
+                    gameState.powerUpStates[powerUp] = Math.max(0, gameState.powerUpStates[powerUp] - 16);
+                }
+            });
+            
+            // Reset combo if timeout
+            if (currentTime - gameState.lastKillTime > gameState.comboTimeout) {
+                gameState.combo = 0;
+            }
+            
+            // Update power-up HUD
+            document.getElementById('rapidFire').textContent = Math.ceil(gameState.powerUpStates.rapidFire / 1000);
+            document.getElementById('shield').textContent = Math.ceil(gameState.powerUpStates.shield / 1000);
+            document.getElementById('multiShot').textContent = Math.ceil(gameState.powerUpStates.multiShot / 1000);
+        }
+        
+        function validateAndShowDifficulty() {
+            const nameInput = document.getElementById('studentName');
+            const classInput = document.getElementById('studentClass');
+            
+            const name = nameInput.value.trim();
+            const studentClass = classInput.value.trim();
+            
+            if (!name) {
+                nameInput.focus();
+                nameInput.style.borderColor = '#ff4444';
+                nameInput.style.boxShadow = '0 0 20px rgba(255, 68, 68, 0.5)';
+                setTimeout(() => {
+                    nameInput.style.borderColor = '#00ffff';
+                    nameInput.style.boxShadow = 'none';
+                }, 2000);
+                return;
+            }
+            
+            if (!studentClass) {
+                classInput.focus();
+                classInput.style.borderColor = '#ff4444';
+                classInput.style.boxShadow = '0 0 20px rgba(255, 68, 68, 0.5)';
+                setTimeout(() => {
+                    classInput.style.borderColor = '#00ffff';
+                    classInput.style.boxShadow = 'none';
+                }, 2000);
+                return;
+            }
+            
+            gameState.playerName = name;
+            gameState.playerClass = studentClass;
+            
+            document.getElementById('studentForm').style.display = 'none';
+            document.getElementById('difficultySelection').style.display = 'flex';
+        }
+        
+        function showStudentForm() {
+            document.getElementById('studentForm').style.display = 'flex';
+            document.getElementById('difficultySelection').style.display = 'none';
+        }
+        
+        function showDifficultySelection() {
+            menuScreen.style.display = 'flex';
+            hud.style.display = 'none';
+            powerUpsHud.style.display = 'none';
+            gameOver.style.display = 'none';
+            document.getElementById('questionModal').style.display = 'none';
+            
+            document.getElementById('studentForm').style.display = 'none';
+            document.getElementById('difficultySelection').style.display = 'flex';
+            
+            document.getElementById('studentName').value = gameState.playerName;
+            document.getElementById('studentClass').value = gameState.playerClass;
+            
+            const incompleteMsg = document.getElementById('incompleteMessage');
+            if (!gameState.completedEasyLevel) {
+                incompleteMsg.style.display = 'block';
+                document.querySelector('.medium-btn').style.opacity = '0.5';
+                document.querySelector('.hard-btn').style.opacity = '0.5';
+                document.querySelector('.medium-btn').style.pointerEvents = 'none';
+                document.querySelector('.hard-btn').style.pointerEvents = 'none';
+            } else {
+                incompleteMsg.style.display = 'none';
+                document.querySelector('.medium-btn').style.opacity = '1';
+                document.querySelector('.hard-btn').style.opacity = '1';
+                document.querySelector('.medium-btn').style.pointerEvents = 'auto';
+                document.querySelector('.hard-btn').style.pointerEvents = 'auto';
+            }
+        }
+        
+        function showLevelInstructions(difficulty) {
+            const instructions = {
+                easy: "🎯 TAHAP MUDAH: Gunakan WASD untuk bergerak • SPACE untuk menembak • Tembak musuh emas (?) untuk soalan • Kumpul power-ups berwarna!",
+                medium: "⚡ TAHAP SEDERHANA: Musuh lebih pantas dan kuat! • Jawab soalan dengan betul untuk bonus • Combo kills untuk skor tinggi • Boss setiap 10 level!",
+                hard: "🔥 TAHAP SUKAR: Musuh sangat berbahaya! • Masa soalan terhad • Gunakan shield dan power-ups dengan bijak • Bertahan untuk kemenangan!"
+            };
+            
+            const instructionDiv = document.getElementById('levelInstructions');
+            const instructionText = document.getElementById('instructionText');
+            
+            instructionText.textContent = instructions[difficulty];
+            instructionDiv.style.display = 'block';
+            
+            // Hide after 8 seconds
+            setTimeout(() => {
+                instructionDiv.style.display = 'none';
+            }, 8000);
+        }
+        
+        function startGame(difficulty) {
+            gameState.difficulty = difficulty;
+            gameState.isPlaying = true;
+            gameState.score = 0;
+            gameState.health = 100;
+            gameState.level = 1;
+            gameState.player = new Player();
+            gameState.bullets = [];
+            gameState.enemies = [];
+            gameState.particles = [];
+            gameState.powerUps = [];
+            gameState.lastEnemySpawn = Date.now();
+            gameState.enemySpawnRate = difficulties[difficulty].enemySpawnRate;
+            gameState.currentQuestion = 0;
+            gameState.questions = [...questions[difficulty]];
+            gameState.showingQuestion = false;
+            gameState.scrollOffset = 0;
+            gameState.canShootQuestionEnemies = true;
+            gameState.timeBonus = 0;
+            gameState.currentQuestionEnemy = null;
+            gameState.combo = 0;
+            gameState.maxCombo = 0;
+            gameState.lastKillTime = Date.now();
+            gameState.powerUpStates = { rapidFire: 0, shield: 0, multiShot: 0 };
+            gameState.bossSpawned = false;
+            gameState.lastPowerUpSpawn = Date.now();
+            
+            document.getElementById('playerName').textContent = gameState.playerName;
+            document.getElementById('playerClass').textContent = gameState.playerClass;
+            
+            menuScreen.style.display = 'none';
+            hud.style.display = 'block';
+            powerUpsHud.style.display = 'block';
+            gameOver.style.display = 'none';
+            
+            // Show level-specific instructions
+            showLevelInstructions(difficulty);
+            
+            gameLoop();
+        }
+        
+        function showMenu() {
+            gameState.isPlaying = false;
+            menuScreen.style.display = 'flex';
+            hud.style.display = 'none';
+            powerUpsHud.style.display = 'none';
+            gameOver.style.display = 'none';
+            document.getElementById('questionModal').style.display = 'none';
+            
+            document.getElementById('studentForm').style.display = 'flex';
+            document.getElementById('difficultySelection').style.display = 'none';
+            
+            document.getElementById('studentName').value = '';
+            document.getElementById('studentClass').value = '';
+        }
+        
+        function showQuestion() {
+            if (gameState.currentQuestion >= gameState.questions.length) {
+                gameState.showingQuestion = false;
+                document.getElementById('questionModal').style.display = 'none';
+                gameLoop();
+                return;
+            }
+            
+            gameState.showingQuestion = true;
+            gameState.questionStartTime = Date.now();
+            
+            const question = gameState.questions[gameState.currentQuestion];
+            const modal = document.getElementById('questionModal');
+            const questionText = document.getElementById('questionText');
+            const optionsContainer = document.getElementById('questionOptions');
+            
+            questionText.textContent = question.question;
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = option;
+                button.onclick = () => answerQuestion(index);
+                optionsContainer.appendChild(button);
+            });
+            
+            modal.style.display = 'flex';
+            updateTimer();
+        }
+        
+        function answerQuestion(selectedIndex) {
+            const question = gameState.questions[gameState.currentQuestion];
+            const options = document.querySelectorAll('.option-btn');
+            const enemy = gameState.currentQuestionEnemy;
+            
+            options.forEach(btn => btn.style.pointerEvents = 'none');
+            
+            options[question.correct].classList.add('correct');
+            if (selectedIndex !== question.correct && selectedIndex !== -1) {
+                options[selectedIndex].classList.add('incorrect');
+            }
+            
+            const elapsed = Date.now() - gameState.questionStartTime;
+            const timeLimit = 20000;
+            const timeBonus = Math.max(0, Math.floor((timeLimit - elapsed) / 1000) * 5);
+            
+            if (selectedIndex === question.correct) {
+                const baseMarks = enemy ? enemy.marks : 100;
+                const totalMarks = baseMarks + timeBonus;
+                gameState.score += totalMarks * (gameState.combo + 1);
+                updateCombo();
+                
+                showFeedbackMessage("EXCELLENT!", true);
+                gameState.canShootQuestionEnemies = true;
+            } else {
+                gameState.score = Math.max(0, gameState.score - 10);
+                gameState.health -= 15;
+                gameState.combo = 0; // Reset combo on wrong answer
+                
+                showFeedbackMessage("TRY HARDER!", false);
+                
+                setTimeout(() => {
+                    gameState.canShootQuestionEnemies = true;
+                }, 3000);
+            }
+            
+            setTimeout(() => {
+                gameState.currentQuestion++;
+                
+                if (gameState.currentQuestion >= gameState.questions.length) {
+                    if (gameState.difficulty === 'easy') {
+                        gameState.completedEasyLevel = true;
+                        showLevelCompleteMessage("EASY LEVEL COMPLETED!", "Auto-advancing to MEDIUM level...");
+                        setTimeout(() => {
+                            advanceToNextLevel('medium');
+                        }, 3000);
+                        return;
+                    } else if (gameState.difficulty === 'medium') {
+                        showLevelCompleteMessage("MEDIUM LEVEL COMPLETED!", "Auto-advancing to HARD level...");
+                        setTimeout(() => {
+                            advanceToNextLevel('hard');
+                        }, 3000);
+                        return;
+                    } else if (gameState.difficulty === 'hard') {
+                        showLevelCompleteMessage("🎉 CONGRATULATIONS! 🎉", "You have mastered ALL difficulty levels!");
+                        setTimeout(() => {
+                            showVictoryScreen();
+                        }, 4000);
+                        return;
+                    }
+                }
+                
+                gameState.showingQuestion = false;
+                document.getElementById('questionModal').style.display = 'none';
+                gameState.currentQuestionEnemy = null;
+                gameLoop();
+            }, 3000);
+        }
+        
+        function showFeedbackMessage(message, isCorrect) {
+            const feedbackDiv = document.createElement('div');
+            feedbackDiv.className = `feedback-message ${isCorrect ? 'feedback-correct' : 'feedback-incorrect'}`;
+            feedbackDiv.textContent = message;
+            
+            document.body.appendChild(feedbackDiv);
+            
+            setTimeout(() => {
+                document.body.removeChild(feedbackDiv);
+            }, 2000);
+        }
+        
+        function showLevelCompleteMessage(title, subtitle) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'feedback-message feedback-correct';
+            messageDiv.innerHTML = `<div style="font-size: 2.5rem; margin-bottom: 1rem;">${title}</div><div style="font-size: 1.5rem;">${subtitle}</div>`;
+            
+            document.body.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                document.body.removeChild(messageDiv);
+            }, 3000);
+        }
+        
+        function advanceToNextLevel(nextDifficulty) {
+            gameState.difficulty = nextDifficulty;
+            gameState.currentQuestion = 0;
+            gameState.questions = [...questions[nextDifficulty]];
+            gameState.canShootQuestionEnemies = true;
+            gameState.currentQuestionEnemy = null;
+            gameState.level = 1;
+            gameState.health = 100;
+            gameState.enemySpawnRate = difficulties[nextDifficulty].enemySpawnRate;
+            gameState.enemies = [];
+            gameState.bullets = [];
+            gameState.particles = [];
+            gameState.powerUps = [];
+            gameState.bossSpawned = false;
+            
+            const levelNames = {
+                'medium': 'MEDIUM',
+                'hard': 'HARD'
+            };
+            
+            showFeedbackMessage(`${levelNames[nextDifficulty]} LEVEL STARTED!`, true);
+            
+            // Show new level instructions
+            setTimeout(() => {
+                showLevelInstructions(nextDifficulty);
+            }, 2000);
+            
+            gameState.showingQuestion = false;
+            document.getElementById('questionModal').style.display = 'none';
+            gameLoop();
+        }
+        
+        function updateTimer() {
+            if (!gameState.showingQuestion) return;
+            
+            const elapsed = Date.now() - gameState.questionStartTime;
+            const timeLimit = 20000;
+            const remaining = Math.max(0, timeLimit - elapsed);
+            const percentage = (remaining / timeLimit) * 100;
+            
+            document.getElementById('timerBar').style.width = percentage + '%';
+            
+            if (remaining <= 0) {
+                answerQuestion(-1);
+            } else {
+                setTimeout(updateTimer, 100);
+            }
+        }
+        
+        function checkCollisions() {
+            // Player bullets vs enemies
+            for (let i = gameState.bullets.length - 1; i >= 0; i--) {
+                const bullet = gameState.bullets[i];
+                if (bullet.isPlayer) {
+                    for (let j = gameState.enemies.length - 1; j >= 0; j--) {
+                        const enemy = gameState.enemies[j];
+                        if (bullet.x > enemy.x && bullet.x < enemy.x + enemy.width &&
+                            bullet.y > enemy.y && bullet.y < enemy.y + enemy.height) {
+                            gameState.bullets.splice(i, 1);
+                            if (enemy.takeDamage()) {
+                                gameState.enemies.splice(j, 1);
+                            }
+                            break;
+                        }
+                    }
+                } else {
+                    // Enemy bullets vs player
+                    if (bullet.x > gameState.player.x && bullet.x < gameState.player.x + gameState.player.width &&
+                        bullet.y > gameState.player.y && bullet.y < gameState.player.y + gameState.player.height) {
+                        gameState.bullets.splice(i, 1);
+                        if (gameState.powerUpStates.shield <= 0) {
+                            gameState.health -= 12;
+                            if (gameState.health <= 0) {
+                                endGame();
+                            }
+                        }
+                    }
+                }
+            }
+            
+            // Player vs enemies
+            for (let i = gameState.enemies.length - 1; i >= 0; i--) {
+                const enemy = gameState.enemies[i];
+                if (enemy.x < gameState.player.x + gameState.player.width &&
+                    enemy.x + enemy.width > gameState.player.x &&
+                    enemy.y < gameState.player.y + gameState.player.height &&
+                    enemy.y + enemy.height > gameState.player.y) {
+                    
+                    if (gameState.powerUpStates.shield <= 0) {
+                        gameState.health -= 2;
+                        if (gameState.health <= 0) {
+                            endGame();
+                        }
+                    }
+                    gameState.enemies.splice(i, 1);
+                }
+            }
+            
+            // Player vs power-ups
+            for (let i = gameState.powerUps.length - 1; i >= 0; i--) {
+                const powerUp = gameState.powerUps[i];
+                if (powerUp.x < gameState.player.x + gameState.player.width &&
+                    powerUp.x + powerUp.width > gameState.player.x &&
+                    powerUp.y < gameState.player.y + gameState.player.height &&
+                    powerUp.y + powerUp.height > gameState.player.y) {
+                    
+                    // Activate power-up
+                    gameState.powerUpStates[powerUp.type] = 10000; // 10 seconds
+                    gameState.powerUps.splice(i, 1);
+                    
+                    // Show power-up message
+                    const powerUpNames = {
+                        rapidFire: 'RAPID FIRE!',
+                        shield: 'SHIELD ACTIVE!',
+                        multiShot: 'MULTI SHOT!'
+                    };
+                    showFeedbackMessage(powerUpNames[powerUp.type], true);
+                }
+            }
+        }
+        
+        function spawnEnemies() {
+            if (Date.now() - gameState.lastEnemySpawn > gameState.enemySpawnRate) {
+                // Spawn boss every 10 levels
+                if (gameState.level % 10 === 0 && !gameState.bossSpawned) {
+                    gameState.enemies.push(new Enemy(false, true));
+                    gameState.bossSpawned = true;
+                    
+                    // Show boss warning
+                    const warningDiv = document.createElement('div');
+                    warningDiv.className = 'boss-warning';
+                    warningDiv.textContent = 'BOSS INCOMING!';
+                    document.body.appendChild(warningDiv);
+                    
+                    setTimeout(() => {
+                        document.body.removeChild(warningDiv);
+                    }, 3000);
+                    
+                } else {
+                    const shouldSpawnQuestion = gameState.currentQuestion < gameState.questions.length && 
+                                              gameState.canShootQuestionEnemies &&
+                                              Math.random() < 0.2 && 
+                                              !gameState.enemies.some(enemy => enemy.isQuestionEnemy);
+                    
+                    if (shouldSpawnQuestion) {
+                        gameState.enemies.push(new Enemy(true));
+                    } else {
+                        gameState.enemies.push(new Enemy(false));
+                    }
+                }
+                gameState.lastEnemySpawn = Date.now();
+            }
+            
+            // Spawn power-ups
+            if (Date.now() - gameState.lastPowerUpSpawn > gameState.powerUpSpawnRate) {
+                gameState.powerUps.push(new PowerUp());
+                gameState.lastPowerUpSpawn = Date.now();
+            }
+        }
+        
+        function updateLevel() {
+            const newLevel = Math.floor(gameState.score / 200) + 1;
+            if (newLevel > gameState.level) {
+                gameState.level = newLevel;
+                gameState.enemySpawnRate = Math.max(800, gameState.enemySpawnRate - 150);
+                gameState.bossSpawned = false; // Reset boss spawn for new level
+            }
+        }
+        
+        function showVictoryScreen() {
+            gameState.isPlaying = false;
+            document.getElementById('finalScore').textContent = gameState.score;
+            document.getElementById('finalCombo').textContent = gameState.maxCombo;
+            
+            // Change game over screen to victory screen
+            const gameOverTitle = document.querySelector('#gameOver h2');
+            gameOverTitle.innerHTML = '🏆 VICTORY! 🏆';
+            gameOverTitle.style.color = '#00ff88';
+            
+            const gameOverContent = document.querySelector('#gameOver');
+            gameOverContent.style.borderColor = '#00ff88';
+            gameOverContent.style.boxShadow = '0 0 50px rgba(0, 255, 136, 0.5)';
+            
+            gameOver.style.display = 'block';
+        }
+        
+        function endGame() {
+            gameState.isPlaying = false;
+            document.getElementById('finalScore').textContent = gameState.score;
+            document.getElementById('finalCombo').textContent = gameState.maxCombo;
+            
+            if (!gameState.completedEasyLevel && gameState.difficulty === 'easy') {
+                setTimeout(() => {
+                    showDifficultySelection();
+                }, 3000);
+            } else {
+                // Reset game over screen to normal
+                const gameOverTitle = document.querySelector('#gameOver h2');
+                gameOverTitle.innerHTML = '🚫 PERMAINAN TAMAT';
+                gameOverTitle.style.color = '#ff4444';
+                
+                const gameOverContent = document.querySelector('#gameOver');
+                gameOverContent.style.borderColor = '#ff4444';
+                gameOverContent.style.boxShadow = 'none';
+                
+                gameOver.style.display = 'block';
+            }
+        }
+        
+        function updateHUD() {
+            document.getElementById('score').textContent = gameState.score;
+            document.getElementById('health').textContent = Math.max(0, gameState.health);
+            document.getElementById('level').textContent = gameState.level;
+            document.getElementById('combo').textContent = gameState.combo;
+        }
+        
+        function gameLoop() {
+            if (!gameState.isPlaying || gameState.showingQuestion) return;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            gameState.player.update();
+            spawnEnemies();
+            updateLevel();
+            updatePowerUps();
+            
+            gameState.bullets = gameState.bullets.filter(bullet => bullet.update());
+            gameState.enemies = gameState.enemies.filter(enemy => enemy.update());
+            gameState.particles = gameState.particles.filter(particle => particle.update());
+            gameState.powerUps = gameState.powerUps.filter(powerUp => powerUp.update());
+            
+            checkCollisions();
+            
+            gameState.player.draw();
+            gameState.bullets.forEach(bullet => bullet.draw());
+            gameState.enemies.forEach(enemy => enemy.draw());
+            gameState.particles.forEach(particle => particle.draw());
+            gameState.powerUps.forEach(powerUp => powerUp.draw());
+            
+            updateHUD();
+            
+            requestAnimationFrame(gameLoop);
+        }
+        
+        document.addEventListener('keydown', (e) => {
+            gameState.keys[e.key] = true;
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            gameState.keys[e.key] = false;
+        });
+        
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'974ff22692184956',t:'MTc1NjE3NTgzMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
